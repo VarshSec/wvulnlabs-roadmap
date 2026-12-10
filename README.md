@@ -30,13 +30,13 @@ database-backed record of time, attempts, hints, mastery and spaced reviews.
 
 ## Navigate
 
-| Start here                      | Learn the system                      | Work on it                               |
-| ------------------------------- | ------------------------------------- | ---------------------------------------- |
-| [Quick start](#quick-start) | [Architecture](#architecture) | [Contributing](#contributing) |
-| [Documentation index](docs/README.md) | [Security model](docs/security.md) | [Changelog](CHANGELOG.md) |
-| [What it does](#what-it-does)   | [Data model](docs/DATABASE_SCHEMA.md) | [Development guide](docs/development.md) |
-| [Why it exists](#why-it-exists) | [API surface](#api-surface)           | [Test suite](#testing)                   |
-| [Screenshots](#screenshots)     | [Security model](docs/security.md)    | [Roadmap](#roadmap)                      |
+| Start here                            | Learn the system                      | Work on it                               |
+| ------------------------------------- | ------------------------------------- | ---------------------------------------- |
+| [Quick start](#quick-start)           | [Architecture](#architecture)         | [Contributing](#contributing)            |
+| [Documentation index](docs/README.md) | [Security model](docs/security.md)    | [Changelog](CHANGELOG.md)                |
+| [What it does](#what-it-does)         | [Data model](docs/DATABASE_SCHEMA.md) | [Development guide](docs/development.md) |
+| [Why it exists](#why-it-exists)       | [API surface](#api-surface)           | [Test suite](#testing)                   |
+| [Screenshots](#screenshots)           | [Security model](docs/security.md)    | [Roadmap](#roadmap)                      |
 
 ## Overview
 
