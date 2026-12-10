@@ -1,5 +1,5 @@
 /**
- * Render the social preview image (1200×630) with Chromium.
+ * Render the social preview image (1280×640) with Chromium.
  *
  * Usage:
  *   npm run og:image
@@ -22,8 +22,8 @@ const html = `<!doctype html>
   * { box-sizing: border-box; }
   body {
     margin: 0;
-    width: 1200px;
-    height: 630px;
+    width: 1280px;
+    height: 640px;
     background: radial-gradient(1200px 600px at 85% -10%, #0f2a1e 0%, #080b0a 55%);
     color: #e6efe9;
     font-family: "Segoe UI", system-ui, sans-serif;
@@ -38,6 +38,8 @@ const html = `<!doctype html>
   h1 { font-size: 68px; line-height: 1.06; margin: 0; letter-spacing: -0.02em; }
   h1 span { color: #4ee08a; }
   p { font-size: 24px; line-height: 1.5; margin: 18px 0 0; color: #9fb0a7; max-width: 900px; }
+  .stats { display: flex; gap: 28px; font-size: 17px; color: #9fb0a7; }
+  .stats b { color: #e6efe9; font-size: 22px; display: block; }
   .meta { display: flex; gap: 14px; font-size: 18px; color: #9fb0a7; }
   .pill { border: 1px solid #24352c; border-radius: 999px; padding: 8px 18px; }
 </style>
@@ -51,6 +53,12 @@ const html = `<!doctype html>
     <h1>Web vulnerability<br />practice, <span>measured</span>.</h1>
     <p>An open-source cybersecurity workbench for real training labs, timed practice, spaced reviews and mastery.</p>
   </div>
+  <div class="stats">
+    <span><b>712</b>practice targets</span>
+    <span><b>642</b>labs</span>
+    <span><b>32</b>vulnerability classes</span>
+    <span><b>17</b>views</span>
+  </div>
   <div class="meta">
     <span class="pill">React 19</span>
     <span class="pill">Cloudflare Pages</span>
@@ -62,9 +70,9 @@ const html = `<!doctype html>
 </html>`;
 
 const browser = await chromium.launch(launchOptions());
-const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1 });
+const page = await browser.newPage({ viewport: { width: 1280, height: 640 }, deviceScaleFactor: 1 });
 await page.setContent(html, { waitUntil: 'load' });
-const buffer = await page.screenshot({ type: 'png', clip: { x: 0, y: 0, width: 1200, height: 630 } });
+const buffer = await page.screenshot({ type: 'png', clip: { x: 0, y: 0, width: 1280, height: 640 } });
 await browser.close();
 
 writeFileSync('public/og-image.png', buffer);
