@@ -1,0 +1,42 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: '/'
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    groups:
+      react:
+        patterns:
+          - 'react'
+          - 'react-dom'
+          - 'react-router-dom'
+          - '@types/react'
+          - '@types/react-dom'
+      vite-and-vitest:
+        patterns:
+          - 'vite'
+          - 'vitest'
+          - '@vitejs/plugin-react'
+          - '@cloudflare/vitest-plugin'
+      lint-and-format:
+        patterns:
+          - 'eslint'
+          - 'eslint-*'
+          - '@eslint/js'
+          - 'typescript-eslint'
+          - 'prettier'
+    ignore:
+      # Pinned on purpose: the surrounding toolchain declares these ranges.
+      - dependency-name: typescript
+        versions: ['>=6.0.0']
+      - dependency-name: vitest
+        versions: ['>=5.0.0']
+
+  - package-ecosystem: github-actions
+    directory: '/'
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5

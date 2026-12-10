@@ -1,0 +1,12 @@
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+
+*.sql text eol=lf
+*.json text eol=lf
+*.md text eol=lf
+package-lock.json linguist-generated=true

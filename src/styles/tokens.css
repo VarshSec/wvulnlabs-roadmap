@@ -1,0 +1,38 @@
+/* ============================================================
+   DESIGN TOKENS — reproduced from the File A UI reference
+   (docs/originals/ui-concept-workbench.html, :root block).
+   Values are copied verbatim so the rendered result matches the
+   reference screenshot. Do not "modernise" these numbers.
+   ============================================================ */
+:root {
+  --bg0: #080b0a;
+  --bg1: #0e1211;
+  --bg2: #141918;
+  --bg3: #1b2321;
+  --bg4: #232c29;
+  --line: #28322e;
+  --line2: #1d2422;
+  --tx0: #e8f0ea;
+  --tx1: #9fb0a7;
+  --tx2: #65756c;
+  --sig: #4ee08a;
+  --sigd: #205c3b;
+  --sigw: rgba(78, 224, 138, 0.12);
+  --amb: #e0a84e;
+  --ambd: #6b552c;
+  --red: #e0594e;
+  --blu: #5ea8e0;
+  --f: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
+
+  /* Semantic aliases used by the newer components. */
+  --pool: #c08ae0;
+  --poold: #5b3c6b;
+  --ambw: rgba(224, 168, 78, 0.08);
+  --bluw: rgba(94, 168, 224, 0.08);
+  --redw: rgba(224, 89, 78, 0.08);
+}
+
+@media (prefers-color-scheme: light) {
+  /* The reference is a dark-only terminal surface. The dark palette is
+     intentional, so no light override is provided. */
+}

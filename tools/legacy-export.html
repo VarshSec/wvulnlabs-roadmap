@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SOLO WEB VULN OS — Export legacy progress</title>
+    <style>
+      :root {
+        --bg0: #080b0a;
+        --bg1: #0e1211;
+        --bg2: #141918;
+        --bg3: #1b2321;
+        --line: #28322e;
+        --line2: #1d2422;
+        --tx0: #e8f0ea;
+        --tx1: #9fb0a7;
+        --tx2: #65756c;
+        --sig: #4ee08a;
+        --sigw: rgba(78, 224, 138, 0.12);
+        --amb: #e0a84e;
+        --red: #e0594e;
+        --f: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      body {
+        background: var(--bg0);
+        color: var(--tx0);
+        font-family: var(--f);
+        font-size: 13px;
+        line-height: 1.6;
+        padding: 40px 20px;
+        background-image: radial-gradient(1100px 620px at 78% -12%, rgba(78, 224, 138, 0.055), transparent 62%);
+      }
+      .wrap { max-width: 720px; margin: 0 auto; }
+      .logo { display: flex; align-items: center; gap: 9px; font-weight: 700; letter-spacing: 0.05em; font-size: 12.5px; margin-bottom: 22px; }
+      .logo .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--sig); box-shadow: 0 0 9px var(--sig); }
+      .logo span { color: var(--tx2); font-weight: 400; letter-spacing: 0.16em; font-size: 10px; }
+      h1 { font-size: 19px; font-weight: 800; margin-bottom: 6px; }
+      .sub { color: var(--tx1); font-size: 12px; margin-bottom: 20px; }
+      .panel { border: 1px solid var(--line); border-radius: 6px; background: var(--bg1); padding: 18px; margin-bottom: 14px; }
+      .row { display: grid; grid-template-columns: 200px 1fr; gap: 10px; font-size: 11.5px; padding: 5px 0; border-bottom: 1px solid var(--line2); }
+      .row:last-child { border-bottom: none; }
+      .row b { color: var(--tx0); font-weight: 400; }
+      .row span { color: var(--tx1); }
+      .ok { color: var(--sig); }
+      .warn { color: var(--amb); }
+      .err { color: var(--red); }
+      button {
+        font-family: var(--f); font-size: 12px; padding: 10px 18px; border-radius: 4px;
+        border: 1px solid var(--line); background: var(--bg2); color: var(--tx0); cursor: pointer;
+      }
+      button.p { background: var(--sig); color: #04120a; border-color: var(--sig); font-weight: 800; }
+      button.p:hover { box-shadow: 0 0 20px rgba(78, 224, 138, 0.28); }
+      button[disabled] { opacity: 0.45; cursor: not-allowed; }
+      .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+      .note { font-size: 11px; color: var(--tx2); line-height: 1.7; margin-top: 12px; }
+      code { background: var(--bg3); padding: 1px 5px; border-radius: 3px; font-size: 11px; }
+      textarea {
+        width: 100%; height: 180px; background: var(--bg2); border: 1px solid var(--line2);
+        border-radius: 4px; color: var(--tx1); font-family: var(--f); font-size: 11px; padding: 10px; resize: vertical;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="logo"><div class="dot"></div>WORKBENCH <span>SOLO WEB VULN OS</span></div>
+
+      <h1>Export your legacy progress</h1>
+      <div class="sub">
+        This page reads the browser state the old application wrote and downloads it as a JSON
+        backup. <b>It never modifies or deletes anything</b> — your original data stays exactly where it is
+        until you have imported the backup into the new application and verified it.
+      </div>
+
+      <div class="panel">
+        <div class="row"><b>Current storage key</b><span id="key">checking…</span></div>
+        <div class="row"><b>State version</b><span id="version">checking…</span></div>
+        <div class="row"><b>Labs with progress</b><span id="labs">—</span></div>
+        <div class="row"><b>Attempts recorded</b><span id="attempts">—</span></div>
+        <div class="row"><b>Reviews scheduled</b><span id="reviews">—</span></div>
+        <div class="row"><b>Writeups</b><span id="writeups">—</span></div>
+        <div class="row"><b>Practice history entries</b><span id="history">—</span></div>
+        <div class="row"><b>Backup size</b><span id="size">—</span></div>
+
+        <div class="actions">
+          <button class="p" id="download">Download backup</button>
+          <button id="copy">Copy JSON to the clipboard</button>
+          <button id="reveal">Show the raw JSON</button>
+        </div>
+
+        <div class="note" id="message"></div>
+      </div>
+
+      <div class="panel" id="rawPanel" hidden>
+        <div class="note" style="margin: 0 0 8px">Raw JSON — this is exactly what the download contains.</div>
+        <textarea id="raw" readonly spellcheck="false"></textarea>
+      </div>
+
+      <div class="panel">
+        <div class="sub" style="margin: 0">
+          <b>Next step</b>
+        </div>
+        <div class="note" style="margin: 0">
+          Sign in to the new application, open <code>Data</code> in the command palette, and import this file.
+          The import shows a report first and asks for confirmation before it writes anything. If anything
+          looks wrong, you still have the original data — this page does not touch it.
+        </div>
+      </div>
+    </div>
+
+    <script>
+      /* ============================================================
+         Standalone legacy exporter.
+
+         Reads localStorage['wvlabos_state_v1'] and falls back to the
+         older localStorage['cmc_labos_v1']. Writes a JSON file.
+         It NEVER writes to or removes from localStorage.
+         ============================================================ */
+      (function () {
+        'use strict';
+
+        var STORE_KEY = 'wvlabos_state_v1';
+        var LEGACY_KEY = 'cmc_labos_v1';
+
+        var $ = function (id) { return document.getElementById(id); };
+
+        function readKey(key) {
+          try {
+            var raw = localStorage.getItem(key);
+            return raw ? JSON.parse(raw) : null;
+          } catch (e) {
+            return null;
+          }
+        }
+
+        function count(obj) {
+          if (!obj || typeof obj !== 'object') return 0;
+          if (Array.isArray(obj)) return obj.length;
+          return Object.keys(obj).length;
+        }
+
+        function today() {
+          var d = new Date();
+          return (
+            d.getFullYear() +
+            '-' + String(d.getMonth() + 1).padStart(2, '0') +
+            '-' + String(d.getDate()).padStart(2, '0')
+          );
+        }
+
+        var state = readKey(STORE_KEY);
+        var usedKey = STORE_KEY;
+        if (!state) {
+          state = readKey(LEGACY_KEY);
+          usedKey = LEGACY_KEY;
+        }
+
+        function setText(id, value, cls) {
+          var el = $(id);
+          if (!el) return;
+          el.textContent = value;
+          if (cls) el.className = el.className + ' ' + cls;
+        }
+
+        if (!state) {
+          setText('key', 'no legacy state found', 'err');
+          setText('version', '—');
+          $('download').disabled = true;
+          $('copy').disabled = true;
+          $('message').innerHTML =
+            '<span class="err">Nothing found.</span> Open the old application in this browser first, ' +
+            'or use the same browser profile that ran it, then come back to this page.';
+          return;
+        }
+
+        var isLegacy = usedKey === LEGACY_KEY;
+        setText('key', usedKey + (isLegacy ? '  (legacy format)' : ''));
+        setText('version', isLegacy ? 'legacy (cmc_labos_v1)' : String(state.version || 'unknown'));
+        setText('labs', String(count(state.labs)));
+        setText('attempts', String(count(state.attempts)));
+        setText('reviews', String(count(state.reviews)));
+        setText('writeups', String(count(state.writeups)));
+        setText('history', String(count(state.history)));
+
+        var text = JSON.stringify(state, null, 2);
+        setText('size', (text.length / 1024).toFixed(1) + ' KB');
+        $('raw').value = text;
+
+        $('download').addEventListener('click', function () {
+          var blob = new Blob([text], { type: 'application/json' });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = url;
+          a.download = 'solo-web-vuln-os-' + today() + '.json';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+          $('message').innerHTML = '<span class="ok">Backup downloaded.</span> Your original data was not changed.';
+        });
+
+        $('copy').addEventListener('click', function () {
+          $('raw').select();
+          var ok = false;
+          try {
+            ok = document.execCommand('copy');
+          } catch (e) {
+            ok = false;
+          }
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(
+              function () {
+                $('message').innerHTML = '<span class="ok">Copied to the clipboard.</span>';
+              },
+              function () {
+                $('message').innerHTML = ok
+                  ? '<span class="ok">Copied to the clipboard.</span>'
+                  : '<span class="warn">Copy failed — use the download button instead.</span>';
+              },
+            );
+          } else {
+            $('message').innerHTML = ok
+              ? '<span class="ok">Copied to the clipboard.</span>'
+              : '<span class="warn">Copy failed — use the download button instead.</span>';
+          }
+        });
+
+        $('reveal').addEventListener('click', function () {
+          var panel = $('rawPanel');
+          panel.hidden = !panel.hidden;
+          $('reveal').textContent = panel.hidden ? 'Show the raw JSON' : 'Hide the raw JSON';
+        });
+
+        $('message').innerHTML =
+          'Ready. Downloading writes a new file — it does not touch the stored state in this browser.';
+      })();
+    </script>
+  </body>
+</html>

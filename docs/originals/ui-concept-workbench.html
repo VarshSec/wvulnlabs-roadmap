@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>SOLO WEB VULN OS — Workbench concept</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+ --bg0:#080b0a; --bg1:#0e1211; --bg2:#141918; --bg3:#1b2321; --bg4:#232c29;
+ --line:#28322e; --line2:#1d2422;
+ --tx0:#e8f0ea; --tx1:#9fb0a7; --tx2:#65756c;
+ --sig:#4ee08a; --sigd:#205c3b; --sigw:rgba(78,224,138,.12);
+ --amb:#e0a84e; --ambd:#6b552c; --red:#e0594e; --blu:#5ea8e0;
+ --f:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;
+}
+html,body{height:100%}
+body{background:var(--bg0);color:var(--tx0);font-family:var(--f);font-size:13px;overflow:hidden;
+ background-image:radial-gradient(1100px 620px at 78% -12%,rgba(78,224,138,.055),transparent 62%),
+                  radial-gradient(760px 520px at 4% 106%,rgba(94,168,224,.035),transparent 60%)}
+.app{display:grid;grid-template-rows:52px 1fr 26px;height:100vh}
+
+/* ---------- command bar ---------- */
+.cmd{display:flex;align-items:center;gap:14px;padding:0 14px;background:var(--bg1);
+ border-bottom:1px solid var(--line);position:relative;z-index:5}
+.logo{display:flex;align-items:center;gap:9px;font-weight:700;letter-spacing:.05em;font-size:12.5px}
+.logo .dot{width:7px;height:7px;border-radius:50%;background:var(--sig);box-shadow:0 0 9px var(--sig)}
+.logo span{color:var(--tx2);font-weight:400;letter-spacing:.16em;font-size:10px}
+.pal{flex:1;max-width:620px;display:flex;align-items:center;gap:10px;background:var(--bg2);
+ border:1px solid var(--line);border-radius:4px;padding:0 11px;height:32px}
+.pal .k{color:var(--sig);font-size:12px}
+.pal input{flex:1;background:none;border:none;outline:none;color:var(--tx0);font-family:var(--f);font-size:12.5px}
+.pal input::placeholder{color:var(--tx2)}
+.pal .kbd{font-size:10px;color:var(--tx2);border:1px solid var(--line);border-radius:3px;padding:1px 5px}
+.kstats{margin-left:auto;display:flex;gap:7px}
+.kst{border:1px solid var(--line);border-radius:4px;padding:4px 10px;background:var(--bg2);text-align:center;min-width:74px}
+.kst b{display:block;font-size:14px;color:var(--sig);line-height:1.15}
+.kst i{font-style:normal;font-size:9px;color:var(--tx2);letter-spacing:.1em}
+.kst.amber b{color:var(--amb)}
+
+/* ---------- body panes ---------- */
+.body{display:grid;grid-template-columns:66px 246px 1fr 330px;min-height:0}
+
+/* icon rail */
+.rail{background:var(--bg1);border-right:1px solid var(--line);display:flex;flex-direction:column;
+ align-items:center;padding:10px 0;gap:3px}
+.rbtn{width:46px;height:46px;border-radius:5px;display:flex;flex-direction:column;align-items:center;
+ justify-content:center;gap:3px;color:var(--tx2);position:relative}
+.rbtn u{text-decoration:none;font-size:15px;line-height:1}
+.rbtn s{text-decoration:none;font-size:7.5px;letter-spacing:.06em}
+.rbtn.on{background:var(--sigw);color:var(--sig);box-shadow:inset 2px 0 0 var(--sig)}
+.rbtn .b{position:absolute;top:4px;right:5px;background:var(--amb);color:#0a0d0c;font-size:8px;
+ font-weight:800;border-radius:6px;padding:0 4px}
+.rail .sp{flex:1}
+
+/* facet rail */
+.facets{background:var(--bg1);border-right:1px solid var(--line);overflow-y:auto;padding:12px}
+.fh{font-size:9.5px;letter-spacing:.16em;color:var(--tx2);text-transform:uppercase;margin:14px 0 8px}
+.fh:first-child{margin-top:2px}
+.fx{display:flex;align-items:center;gap:8px;padding:5px 7px;border-radius:3px;color:var(--tx1);cursor:pointer}
+.fx:hover{background:var(--bg2)}
+.fx.on{background:var(--sigw);color:var(--sig)}
+.fx .n{margin-left:auto;font-size:10px;color:var(--tx2)}
+.fx.on .n{color:var(--sig)}
+.fx .sw{width:3px;height:13px;border-radius:2px}
+.bar{height:3px;background:var(--bg3);border-radius:2px;margin-top:2px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--sig)}
+
+/* main */
+.main{overflow-y:auto;padding:16px 18px 40px;min-width:0}
+.hero{border:1px solid var(--sigd);border-radius:5px;background:linear-gradient(100deg,var(--sigw),transparent 62%);
+ padding:16px 18px;position:relative;overflow:hidden;margin-bottom:16px}
+.hero::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--sig)}
+.hero .ey{font-size:9.5px;letter-spacing:.18em;color:var(--sig);margin-bottom:8px}
+.hero h1{font-size:21px;font-weight:800;letter-spacing:-.01em;margin-bottom:5px}
+.hero .obj{font-size:12px;color:var(--tx1);margin-bottom:11px;max-width:640px;line-height:1.5}
+.hero .meta{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:13px}
+.hero .why{border-top:1px solid var(--line2);padding-top:10px;font-size:11.5px;color:var(--tx1);display:flex;gap:9px}
+.hero .why b{color:var(--amb)}
+.cta{display:flex;gap:8px}
+.btn{font-family:var(--f);font-size:11.5px;padding:8px 15px;border-radius:4px;border:1px solid var(--line);
+ background:var(--bg2);color:var(--tx0)}
+.btn.p{background:var(--sig);color:#04120a;border-color:var(--sig);font-weight:800}
+.btn.p:hover{box-shadow:0 0 20px rgba(78,224,138,.28)}
+
+.chip{font-size:9.5px;letter-spacing:.05em;padding:2.5px 7px;border-radius:3px;border:1px solid var(--line2);
+ background:var(--bg3);color:var(--tx2)}
+.chip.blind{color:var(--blu);border-color:rgba(94,168,224,.35);background:rgba(94,168,224,.08)}
+.chip.guided{color:var(--sig);border-color:var(--sigd);background:var(--sigw)}
+.chip.inter{color:var(--amb);border-color:var(--ambd);background:rgba(224,168,78,.08)}
+.chip.pool{color:#c08ae0;border-color:#5b3c6b}
+
+.sec{display:flex;align-items:center;gap:10px;margin:0 0 10px}
+.sec h2{font-size:10.5px;letter-spacing:.16em;color:var(--tx2);text-transform:uppercase;white-space:nowrap}
+.sec .r{flex:1;height:1px;background:var(--line2)}
+.sec .act{font-size:10.5px;color:var(--sig)}
+
+.row{display:grid;grid-template-columns:26px 1fr 118px 92px 74px;gap:12px;align-items:center;
+ padding:9px 11px;border:1px solid var(--line2);border-radius:4px;background:var(--bg1);margin-bottom:5px;cursor:pointer}
+.row:hover{border-color:var(--line);background:var(--bg2);background:var(--bg2)}
+.row.sel{border-color:var(--sigd);background:var(--sigw)}
+.row .ix{font-size:10px;color:var(--tx2);text-align:center}
+.row .ti{font-size:12.5px;margin-bottom:4px}
+.row .sb{font-size:10.5px;color:var(--tx2);display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.row .rs{font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;padding:2px 6px;border-radius:3px;
+ border:1px solid var(--line2);color:var(--tx2);text-align:center}
+.row .rs.solved{color:var(--sig);border-color:var(--sigd)}
+.row .rs.failed{color:var(--red);border-color:#6b2c2c}
+.row .mn{font-size:10px;color:var(--tx2);text-align:right}
+.mini{height:4px;background:var(--bg3);border-radius:2px;overflow:hidden}
+.mini i{display:block;height:100%;background:var(--sig)}
+
+/* right context */
+.ctx{background:var(--bg1);border-left:1px solid var(--line);overflow-y:auto;padding:14px}
+.panel{border:1px solid var(--line2);border-radius:5px;background:var(--bg2);padding:12px;margin-bottom:11px}
+.pt{font-size:9.5px;letter-spacing:.16em;color:var(--tx2);text-transform:uppercase;margin-bottom:10px}
+.big{font-size:30px;font-weight:800;color:var(--sig);line-height:1}
+.big small{font-size:12px;color:var(--tx2);font-weight:400}
+.mb{display:flex;align-items:center;gap:8px;margin-bottom:5px}
+.mb s{text-decoration:none;font-size:9.5px;color:var(--tx2);width:74px;flex-shrink:0}
+.mb .b{flex:1;height:5px;background:var(--bg4);border-radius:3px;overflow:hidden}
+.mb .b i{display:block;height:100%}
+.mb u{text-decoration:none;font-size:9.5px;color:var(--tx1);width:28px;text-align:right}
+.weak{border:1px solid var(--ambd);background:rgba(224,168,78,.055);border-radius:4px;padding:11px;margin-bottom:9px}
+.weak .wt{font-size:11.5px;color:var(--amb);font-weight:700;margin-bottom:5px}
+.weak .wd{font-size:11px;color:var(--tx1);line-height:1.5;margin-bottom:8px}
+.weak .wa{font-size:10.5px;color:var(--tx1);padding-left:13px;line-height:1.65}
+.timer{font-size:26px;font-weight:800;color:var(--amb);letter-spacing:.04em}
+.hm{display:flex;gap:3px;margin-top:9px}
+.hm i{width:11px;height:11px;border-radius:2px;background:var(--bg4);display:block}
+
+/* status strip */
+.strip{background:var(--bg1);border-top:1px solid var(--line);display:flex;align-items:center;
+ gap:16px;padding:0 14px;font-size:10px;color:var(--tx2)}
+.strip b{color:var(--tx1);font-weight:400}
+.strip .ok{color:var(--sig)}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="cmd">
+    <div class="logo"><div class="dot"></div>WORKBENCH <span>SOLO WEB VULN OS</span></div>
+    <div class="pal">
+      <span class="k">&#9656;</span>
+      <input placeholder="jump to a lab  ·  search 520 targets  ·  run a command" />
+      <span class="kbd">CTRL K</span>
+    </div>
+    <div class="kstats">
+      <div class="kst"><b>8</b><i>SOLVED</i></div>
+      <div class="kst"><b>2</b><i>BLIND</i></div>
+      <div class="kst"><b>8</b><i>NO-HINT</i></div>
+      <div class="kst amber"><b>88%</b><i>AVG</i></div>
+      <div class="kst"><b>0/30</b><i>MASTERED</i></div>
+    </div>
+  </div>
+
+  <div class="body">
+    <!-- icon rail -->
+    <div class="rail">
+      <div class="rbtn on"><u>&#9679;</u><s>TODAY</s></div>
+      <div class="rbtn"><u>&#9635;</u><s>QUEUE</s></div>
+      <div class="rbtn"><u>&#8981;</u><s>SEARCH</s></div>
+      <div class="rbtn"><u>&#9873;</u><s>CHAIN</s></div>
+      <div class="rbtn"><u>&#9638;</u><s>BRIEF</s></div>
+      <div class="rbtn"><u>&#8635;</u><s>REVIEW</s></div>
+      <div class="rbtn"><u>&#9998;</u><s>NOTES</s></div>
+      <div class="rbtn"><u>&#9878;</u><s>MASTERY</s></div>
+      <div class="rbtn"><u>&#9888;</u><s>WEAK</s><span class="b">3</span></div>
+      <div class="sp"></div>
+      <div class="rbtn"><u>&#9873;</u><s>ASSESS</s></div>
+      <div class="rbtn"><u>&#9888;</u><s>BUGHUNT</s></div>
+      <div class="rbtn"><u>&#8856;</u><s>SRC</s></div>
+    </div>
+
+    <!-- facets -->
+    <div class="facets">
+      <div class="fh">Practice type</div>
+      <div class="fx on"><span class="sw" style="background:var(--sig)"></span>ALL<span class="n">520</span></div>
+      <div class="fx"><span class="sw" style="background:var(--blu)"></span>BLIND<span class="n">31</span></div>
+      <div class="fx"><span class="sw" style="background:var(--sig)"></span>GUIDED<span class="n">160</span></div>
+      <div class="fx"><span class="sw" style="background:var(--amb)"></span>INTERMEDIATE<span class="n">118</span></div>
+      <div class="fx"><span class="sw" style="background:#c08ae0"></span>SECOND SOURCE<span class="n">92</span></div>
+      <div class="fx"><span class="sw" style="background:var(--tx2)"></span>POOL / BROAD<span class="n">60</span></div>
+
+      <div class="fh">Status</div>
+      <div class="fx"><span class="sw" style="background:var(--red)"></span>UNSOLVED<span class="n">512</span></div>
+      <div class="fx"><span class="sw" style="background:var(--sig)"></span>SOLVED<span class="n">8</span></div>
+      <div class="fx"><span class="sw" style="background:var(--amb)"></span>IN PROGRESS<span class="n">3</span></div>
+
+      <div class="fh">Environment</div>
+      <div class="fx on"><span class="sw" style="background:var(--tx2)"></span>ALL<span class="n">520</span></div>
+      <div class="fx"><span class="sw" style="background:var(--blu)"></span>LOCAL<span class="n">364</span></div>
+      <div class="fx"><span class="sw" style="background:var(--sig)"></span>REMOTE<span class="n">156</span></div>
+
+      <div class="fh">Coverage by platform</div>
+      <div class="fx"><span class="sw" style="background:var(--sig)"></span>PortSwigger<div class="bar" style="flex:1;grid-column:1/3"><i style="width:100%"></i></div></div>
+      <div class="fx"><span class="sw" style="background:var(--sig)"></span>Juice Shop<div class="bar" style="flex:1;grid-column:1/3"><i style="width:62%"></i></div></div>
+      <div class="fx"><span class="sw" style="background:var(--sig)"></span>OverTheWire<div class="bar" style="flex:1;grid-column:1/3"><i style="width:44%"></i></div></div>
+      <div class="fx"><span class="sw" style="background:var(--sig)"></span>WebGoat<div class="bar" style="flex:1;grid-column:1/3"><i style="width:31%"></i></div></div>
+      <div class="fx"><span class="sw" style="background:var(--sig)"></span>DVWA<div class="bar" style="flex:1;grid-column:1/3"><i style="width:26%"></i></div></div>
+    </div>
+
+    <!-- main -->
+    <div class="main">
+      <div class="hero">
+        <div class="ey">NEXT UP &nbsp;&#183;&nbsp; RECOMMENDED BY THE ENGINE</div>
+        <h1>Reflected XSS &mdash; DOM source/sink analysis</h1>
+        <div class="obj">Objective: identify and exploit the injection point without being told which input is vulnerable. Prove execution, then write the impact in terms of session impact.</div>
+        <div class="meta">
+          <span class="chip blind">BLIND LAB</span>
+          <span class="chip inter">INTERMEDIATE</span>
+          <span class="chip">~25 MIN</span>
+          <span class="chip">GOOGLE XSS GAME</span>
+          <span class="chip">REMOTE</span>
+        </div>
+        <div class="why">
+          <div><b>WHY</b> &nbsp;Blind DOM XSS success is 33% and you used hints on 4 of your last 6 attempts. This targets discovery, not syntax.</div>
+        </div>
+        <div class="cta" style="margin-top:13px">
+          <button class="btn p">&#9654; START PRACTICE</button>
+          <button class="btn">QUEUE</button>
+          <button class="btn">BRIEFING</button>
+        </div>
+      </div>
+
+      <div class="sec"><h2>Queue</h2><div class="r"></div><span class="act">OPEN FULL QUEUE &rarr;</span></div>
+
+      <div class="row sel">
+        <div class="ix">01</div>
+        <div><div class="ti">Reflected XSS &mdash; DOM source/sink analysis</div>
+        <div class="sb"><span class="chip blind">BLIND</span><span class="chip inter">INTER</span>Google XSS Game &nbsp;&#183;&nbsp; 25 min</div></div>
+        <div class="mini"><i style="width:8%"></i></div><div class="rs">queued</div><div class="mn">HIGH</div>
+      </div>
+      <div class="row">
+        <div class="ix">02</div>
+        <div><div class="ti">Stored XSS &mdash; comment injection reaches the admin panel</div>
+        <div class="sb"><span class="chip guided">GUIDED</span>OWASP Juice Shop &nbsp;&#183;&nbsp; 20 min</div></div>
+        <div class="mini"><i style="width:14%"></i></div><div class="rs">queued</div><div class="mn">MED</div>
+      </div>
+      <div class="row">
+        <div class="ix">03</div>
+        <div><div class="ti">SQL injection &mdash; login bypass via UNION</div>
+        <div class="sb"><span class="chip inter">INTER</span>WebGoat &nbsp;&#183;&nbsp; 15 min</div></div>
+        <div class="mini"><i style="width:22%"></i></div><div class="rs">queued</div><div class="mn">REV</div>
+      </div>
+      <div class="row">
+        <div class="ix">04</div>
+        <div><div class="ti">IDOR &mdash; user profile access across object ids</div>
+        <div class="sb"><span class="chip blind">BLIND</span>PortSwigger &nbsp;&#183;&nbsp; 25 min</div></div>
+        <div class="mini"><i style="width:6%"></i></div><div class="rs">queued</div><div class="mn">WEAK</div>
+      </div>
+      <div class="row">
+        <div class="ix">05</div>
+        <div><div class="ti">Path traversal &mdash; reading files outside the web root</div>
+        <div class="sb"><span class="chip guided">GUIDED</span>OverTheWire Natas &nbsp;&#183;&nbsp; 15 min</div></div>
+        <div class="mini"><i style="width:41%"></i></div><div class="rs solved">solved</div><div class="mn">88</div>
+      </div>
+      <div class="row">
+        <div class="ix">06</div>
+        <div><div class="ti">SSRF &mdash; reaching the internal metadata service</div>
+        <div class="sb"><span class="chip pool">BOX</span>PortSwigger &nbsp;&#183;&nbsp; 30 min</div></div>
+        <div class="mini"><i style="width:12%"></i></div><div class="rs">queued</div><div class="mn">MED</div>
+      </div>
+      <div class="row">
+        <div class="ix">07</div>
+        <div><div class="ti">Broken auth &mdash; password reset token prediction</div>
+        <div class="sb"><span class="chip inter">INTER</span>WebGoat &nbsp;&#183;&nbsp; 25 min</div></div>
+        <div class="mini"><i style="width:3%"></i></div><div class="rs failed">failed</div><div class="mn">LOW</div>
+      </div>
+    </div>
+
+    <!-- right context -->
+    <div class="ctx">
+      <div class="panel">
+        <div class="pt">Mastery &mdash; Reflected XSS</div>
+        <div class="big">34<small>% weighted</small></div>
+        <div style="height:9px"></div>
+        <div class="mb"><s>CONCEPT</s><div class="b"><i style="width:100%;background:var(--sig)"></i></div><u>100</u></div>
+        <div class="mb"><s>GUIDED</s><div class="b"><i style="width:100%;background:var(--sig)"></i></div><u>100</u></div>
+        <div class="mb"><s>PRACTICAL</s><div class="b"><i style="width:72%;background:var(--sig)"></i></div><u>72</u></div>
+        <div class="mb"><s>BLIND</s><div class="b"><i style="width:33%;background:var(--blu)"></i></div><u>33</u></div>
+        <div class="mb"><s>EXPLAIN</s><div class="b"><i style="width:80%;background:var(--sig)"></i></div><u>80</u></div>
+        <div class="mb"><s>RETENTION</s><div class="b"><i style="width:70%;background:var(--sig)"></i></div><u>70</u></div>
+        <div style="font-size:10px;color:var(--tx2);margin-top:9px;line-height:1.5">
+          BLOCKED: no successful blind solve yet</div>
+      </div>
+
+      <div class="panel">
+        <div class="pt">Active session</div>
+        <div class="timer">00:14:22</div>
+        <div style="display:flex;gap:7px;margin-top:11px">
+          <button class="btn" style="flex:1">&#10073;&#10073; PAUSE</button>
+          <button class="btn" style="flex:1">GIVE UP</button>
+        </div>
+        <div class="hm">
+          <i style="background:rgba(78,224,138,.7)"></i><i style="background:rgba(78,224,138,.45)"></i>
+          <i style="background:rgba(78,224,138,.22)"></i><i style="background:var(--bg4)"></i>
+          <i style="background:var(--bg4)"></i><i style="background:var(--bg4)"></i><i style="background:var(--bg4)"></i>
+          <i style="background:var(--bg4)"></i><i style="background:var(--bg4)"></i><i style="background:var(--bg4)"></i>
+          <i style="background:var(--bg4)"></i><i style="background:var(--bg4)"></i><i style="background:var(--bg4)"></i>
+          <i style="background:var(--bg4)"></i><i style="background:var(--bg4)"></i>
+        </div>
+        <div style="font-size:10px;color:var(--tx2);margin-top:7px">12-day streak &nbsp;&#183;&nbsp; 3 platforms this week</div>
+      </div>
+
+      <div class="pt" style="font-size:9.5px;letter-spacing:.16em;color:var(--tx2);text-transform:uppercase;margin:14px 0 9px">Weakness detected</div>
+      <div class="weak">
+        <div class="wt">DOM XSS &mdash; blind solving</div>
+        <div class="wd">Understands it when labelled, cannot identify it unaided. Blind success 0 of 1.</div>
+        <div class="wa">&#8594; 2 blind DOM XSS labs<br>&#8594; 1 source/sink review</div>
+      </div>
+      <div class="weak">
+        <div class="wt">Hint dependency</div>
+        <div class="wd">67% of a full hint set per solve. Discovery is the bottleneck.</div>
+        <div class="wa">&#8594; Re-solve a hinted lab from reset</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="strip">
+    <span><b>520</b> practice targets</span>
+    <span><b>460</b> individual labs</span>
+    <span><b>397</b> carry an explicit source</span>
+    <span><b>18</b> platforms</span>
+    <span class="ok">&#9679; state saved locally &mdash; v3</span>
+    <span style="margin-left:auto">no XP &nbsp;&#183;&nbsp; no badges &nbsp;&#183;&nbsp; evidence only</span>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="WvulnLabs">
+  <title>WvulnLabs</title>
+  <rect width="128" height="128" rx="24" fill="#080b0a"/>
+  <path d="M64 18 106 34v30c0 24-17 41-42 50-25-9-42-26-42-50V34z" fill="none" stroke="#4ee08a" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M44 58l10 10 20-22" fill="none" stroke="#4ee08a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="96" cy="30" r="5" fill="#4ee08a"/>
+</svg>

@@ -1,0 +1,33 @@
+{
+  // Cloudflare Pages + Pages Functions + D1 configuration.
+  //
+  // `database_id` below is a PLACEHOLDER: the all-zero UUID. It exists so
+  // that every LOCAL command (`wrangler d1 ... --local`, `wrangler pages dev`)
+  // resolves to the same local SQLite file.
+  //
+  // BEFORE DEPLOYING, create the real database and replace the id:
+  //   npx wrangler d1 create wvlabos
+  // then paste the real id here. Never deploy with the placeholder.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "wvlabos",
+  "compatibility_date": "2026-10-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "pages_build_output_dir": "dist",
+  "observability": {
+    "enabled": true
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "wvlabos",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "vars": {
+    // Public, non-secret configuration only. Secrets live in `wrangler secret put`.
+    "APP_NAME": "SOLO WEB VULN OS",
+    // Maximum accepted JSON body for a regular API request, in bytes.
+    "MAX_BODY_BYTES": "262144"
+  }
+}

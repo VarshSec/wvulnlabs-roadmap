@@ -1,0 +1,28 @@
+{
+  // Development configuration.
+  //
+  // This is the configuration used by the **optional scheduled sync Worker**
+  // and by any command that must talk to the development database explicitly.
+  // The Pages project itself always reads `wrangler.jsonc` — Cloudflare Pages
+  // does not support a custom configuration path.
+  //
+  // The development database is a different D1 database with a different id,
+  // so development can never touch production data. The placeholder id below
+  // is a LOCAL placeholder only.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "wvlabos-dev",
+  "compatibility_date": "2026-10-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "wvlabos-dev",
+      "database_id": "00000000-0000-0000-0000-000000000001",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "vars": {
+    "APP_NAME": "SOLO WEB VULN OS (dev)",
+    "MAX_BODY_BYTES": "262144"
+  }
+}
