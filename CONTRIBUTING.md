@@ -24,6 +24,18 @@ npm run dev        # terminal 2
 
 Full detail is in [docs/development.md](docs/development.md).
 
+## Good places to start
+
+- **Documentation.** A wrong command, a missing step or an unclear sentence in
+  `docs/` is a real fix.
+- **Tests.** The engine and validation suites in `tests/unit/` have gaps you can see.
+- **Small usability fixes.** Empty states, keyboard focus, error text.
+- **Catalogue data.** A broken link or a wrong platform in `catalog/`, fixed through
+  `npm run catalog:build` and `npm run db:validate`.
+
+Open an issue first for anything that changes behaviour, so two people do not build
+the same fix.
+
 ## What a good change looks like
 
 1. **Focused.** One topic per pull request. Do not reformat unrelated files.

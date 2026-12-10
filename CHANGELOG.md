@@ -7,6 +7,13 @@ project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- Rebuilt the repository README for the public launch: banner, navigation, comparison
+  table, collapsible sections, Mermaid diagrams, roadmap and FAQ.
+- Added `public/banner.svg` and a documentation index at `docs/README.md`.
+- Expanded the repository description and topics, and enabled GitHub Discussions.
+
 ### Planned
 
 - Blind-mode reveal control in the practice view.
